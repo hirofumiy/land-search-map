@@ -65,6 +65,28 @@ def to_num(s):
     except ValueError:
         return None
 
+def detect_columns(rows):
+    """多段ヘッダ(0〜5行目)を列ごとに連結してラベル化し、各列の位置を特定する。
+    ※2026年10月版で「当該設備名称の定義」列が挿入され列が+1ズレたため、
+      位置固定ではなくヘッダ文字で動的に特定する。"""
+    hdr = rows[:6]
+    ncol = max((len(r) for r in hdr), default=0)
+    labels = []
+    for i in range(ncol):
+        lab = ''.join((hr[i] if i < len(hr) else '') for hr in hdr)
+        labels.append(lab.replace('\n', '').replace(' ', ''))
+    def find(pred, default=None):
+        return next((i for i, l in enumerate(labels) if pred(l)), default)
+    return {
+        'name':  find(lambda l: '変電所名' in l, 1),
+        # 空容量(当該設備): '空容量'かつ'当該'。'上位系'(=上位系考慮列)と'定義'(=名称定義列)は除外
+        'avail': find(lambda l: '空容量' in l and '当該' in l and '上位' not in l and '定義' not in l),
+        'volt':  find(lambda l: '電圧' in l and '定義' not in l),
+        'units': find(lambda l: '台数' in l),
+        'cap':   find(lambda l: '設備容量' in l and '制約' not in l),
+        'op':    find(lambda l: '運用容量' in l),
+    }
+
 def load_csvs(csv_dir: Path):
     """全CSVから (県, 短縮名) → best row。配電用を優先、空容量数値を優先。"""
     lookup = {}
@@ -76,23 +98,32 @@ def load_csvs(csv_dir: Path):
             m = re.search(r'20\d\d年\s*\d+月\s*\d+日', rows[0][0])
             if m and not data_date:
                 data_date = m.group(0).replace(' ', '') + '時点'
+        col = detect_columns(rows)
+        ai = col['avail']
+        if ai is None:
+            print(f"  ⚠️ 空容量列が見つからず: {path.name}")
+            continue
+        ni = col['name']
+        need = max(x for x in (ni, ai, col['volt'], col['units'], col['cap'], col['op']) if x is not None)
         for r in rows:
-            if len(r) < 12:
+            if len(r) <= need:
                 continue
             am = ANCHOR.match(r[0])
             if not am:
                 continue
             pref, tier = am.group(1), am.group(2)
-            name = short_name(r[1])
+            name = short_name(r[ni])
             if not name:
                 continue
-            avail = to_num(r[11])
+            avail = to_num(r[ai])
+            def cell(i):
+                return r[i] if (i is not None and i < len(r)) else ''
             cand = {
                 'pref': pref, 'name': name, 'tier': tier,
-                'voltage': r[2].strip(),
-                'units': to_num(r[3]),
-                'capacity_mw': to_num(r[4]),
-                'op_capacity_mw': to_num(r[5]),
+                'voltage': cell(col['volt']).strip(),
+                'units': to_num(cell(col['units'])),
+                'capacity_mw': to_num(cell(col['cap'])),
+                'op_capacity_mw': to_num(cell(col['op'])),
                 'available_capacity_mw': avail,
             }
             key = (pref, name)

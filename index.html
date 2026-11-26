@@ -2155,6 +2155,13 @@ function renderSubstations() {
       ? `<span class="rank-badge rank-${rank}">${rank}</span>`
       : `<span class="rank-badge rank-N" title="${p.data_note||'空き容量データ未公開'}">-</span>`;
     const dataNoteRow = p.data_note ? `<div class="popup-row" style="color:#94a3b8;font-size:11px;">📌 ${p.data_note}</div>` : '';
+    // 接続検討で逼迫が確認された地点の公開用 控えめ注記（金額・案件名など機微情報は出さない）
+    const scaut = p.setsuzoku_caution;
+    const cautionHtml = scaut ? `
+        <div style="margin:4px 0;padding:6px 8px;background:${scaut.severity==='high'?'rgba(220,38,38,0.12)':'rgba(245,158,11,0.12)'};border-left:3px solid ${scaut.severity==='high'?'#dc2626':'#f59e0b'};border-radius:4px;">
+          <div style="font-size:10.5px;font-weight:700;color:${scaut.severity==='high'?'#f87171':'#fbbf24'};margin-bottom:2px;">⚠ 接続検討で要確認（上位系統逼迫の可能性）</div>
+          <div style="font-size:9.5px;color:#cbd5e1;line-height:1.5;">${scaut.note}</div>
+        </div>` : '';
     const marker = L.marker(coords, { icon: createSubstationIcon(displayRank) })
       .bindPopup(`
         <div class="popup-title">${p.name}</div>
@@ -2165,6 +2172,7 @@ function renderSubstations() {
         <div class="popup-row"><b>増強要否:</b> ${hasCapacityData ? (p.reinforcement_needed || '不明') : 'データなし'}</div>
         <div class="popup-row"><b>ランク:</b> ${rankBadge}</div>
         <div class="popup-row"><b>空き容量更新日:</b> ${hasCapacityData ? updateDateStr : 'データなし'}</div>
+        ${cautionHtml}
         ${buildUpperRouteHtml(p)}
         ${dataNoteRow}
         <div class="popup-row"><b>備考:</b> ${p.notes || ''}</div>
