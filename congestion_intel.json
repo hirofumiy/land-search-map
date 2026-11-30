@@ -4,7 +4,8 @@
  "note": "公開空き容量が良好でも、実際の接続検討で上位系統逼迫（高額負担金・長工期）が判明した事例。用地判断の参考に。",
  "sources": [
   "日本エネルギー様 在庫確認Excel(2026/6/22)",
-  "接続検討継続判断メール一覧(2026/7/2)"
+  "接続検討継続判断メール一覧(2026/7/2)",
+  "接続検討回答書・電力会社連絡（2026/7〜11 追加分・一般化して記載）"
  ],
  "cases": [
   {
@@ -81,27 +82,19 @@
   },
   {
    "id": "H1",
-   "source": "接続検討メール",
+   "source": "電力会社文書",
    "company": "中部電力パワーグリッド",
    "title": "飛騨高山蓄電池（CB-GI004）",
-   "address": "岐阜県高山市",
-   "lat": 36.146049,
-   "lng": 137.252243,
-   "upstream": "供給元設備（別添）",
-   "work_years": "別添",
-   "cost": "別添",
+   "address": "岐阜県高山市一之宮町",
+   "lat": 36.052399,
+   "lng": 137.201263,
+   "upstream": "供給元設備（設備名の明示なし）",
+   "work_years": "数年に及ぶ可能性",
+   "cost": "高額となる可能性",
    "charge_limit": "—",
    "result": "詳細検討で不要の可能性",
    "date": "2025/12/17",
-   "severity": "medium",
-   "linked_substation": {
-    "name": "七日町変電所",
-    "distance_km": 0.5,
-    "available_mw": 49,
-    "rank": "S",
-    "upper_considered_mw": null,
-    "relation": "最寄り"
-   }
+   "severity": "medium"
   },
   {
    "id": "H2",
@@ -111,7 +104,7 @@
    "address": "岐阜県高山市荘川町六厩",
    "lat": 36.087395,
    "lng": 137.017288,
-   "upstream": "充電（順潮流）側の上位系統",
+   "upstream": "充電（順潮流）側の上位系統（NF出力制御の主な設備：77kV大島線）",
    "work_years": "充電制限ありなら回答どおり",
    "cost": "制限ありなら回答どおり／なしは大幅増",
    "charge_limit": "適用可",
@@ -121,10 +114,10 @@
    "linked_substation": {
     "name": "黒谷変電所",
     "distance_km": 8.0,
-    "available_mw": 14,
+    "available_mw": 16,
     "rank": "A",
     "upper_considered_mw": null,
-    "relation": "最寄り"
+    "relation": "名指し（連系先：黒谷変電所Ｆ35）"
    }
   },
   {
@@ -187,7 +180,7 @@
    "work_years": "約8年以上",
    "cost": "数十億円規模の虞",
    "charge_limit": "—",
-   "result": "継続要否を回答依頼中",
+   "result": "取り下げ(2026/8/25)",
    "date": "2026/7/1",
    "severity": "high",
    "linked_substation": {
@@ -201,27 +194,28 @@
   },
   {
    "id": "H6",
-   "source": "接続検討メール",
+   "source": "接続検討回答書",
    "company": "関西電力送配電",
-   "title": "KS-WK006",
-   "address": "和歌山県田辺市",
-   "lat": 33.729111,
-   "lng": 135.388931,
-   "upstream": "接続検討回答書ベース",
-   "work_years": "—",
-   "cost": "概算 約2.8億円",
+   "title": "カルド由良町蓄電池ステーション（KS-WK006）",
+   "address": "和歌山県日高郡由良町大字中",
+   "lat": 33.977058,
+   "lng": 135.137085,
+   "upstream": "電源線（新設配電線）。上位系増強工事の計上なし",
+   "work_years": "長工期",
+   "cost": "高額負担金",
    "charge_limit": "—",
    "result": "取り下げ(2026/5/11)",
    "date": "2026/2/16",
    "severity": "high",
    "linked_substation": {
-    "name": "田辺変電所",
-    "distance_km": 1.0,
-    "available_mw": 8,
-    "rank": "B",
-    "upper_considered_mw": 0,
-    "relation": "最寄り"
-   }
+    "name": "由良変電所",
+    "distance_km": null,
+    "available_mw": null,
+    "rank": null,
+    "upper_considered_mw": null,
+    "relation": "名指し（連系先）"
+   },
+   "public_caution": false
   },
   {
    "id": "H7",
@@ -307,7 +301,7 @@
    "work_years": "約2.5年",
    "cost": "約3億円",
    "charge_limit": "—",
-   "result": "継続意思の再確認",
+   "result": "辞退(2026/11/17 メール回答)",
    "date": "2026/5/21",
    "severity": "high",
    "linked_substation": {
@@ -365,6 +359,153 @@
     "rank": "C",
     "upper_considered_mw": 0,
     "relation": "名指し"
+   }
+  },
+  {
+   "id": "H14",
+   "source": "接続検討回答書",
+   "company": "中部電力パワーグリッド",
+   "title": "カルド掛川浜野新田蓄電所（MID-1388）",
+   "address": "静岡県掛川市浜野新田",
+   "lat": 34.667885,
+   "lng": 138.034439,
+   "upstream": "上位の特高変電所 変圧器の増強",
+   "work_years": "長工期（提示なし）",
+   "cost": "負担可能上限額を超過",
+   "charge_limit": "—",
+   "result": "連系否→見送り",
+   "date": "2026/11/19",
+   "severity": "high",
+   "linked_substation": {
+    "name": "新佐倉変電所",
+    "distance_km": 11.3,
+    "available_mw": 4.0,
+    "rank": "C",
+    "upper_considered_mw": null,
+    "relation": "名指し（上位：275/77kV変圧器）"
+   }
+  },
+  {
+   "id": "H15",
+   "source": "接続検討回答書",
+   "company": "中部電力パワーグリッド",
+   "title": "カルド宇津江蓄電所（MID-872）",
+   "address": "岐阜県高山市国府町宇津江",
+   "lat": 36.197945,
+   "lng": 137.171692,
+   "upstream": "配電系統（近傍で連系不可・遠方配電線へ）",
+   "work_years": "提示なし",
+   "cost": "負担可能上限額を超過",
+   "charge_limit": "—",
+   "result": "連系否→見送り",
+   "date": "2026/11/25",
+   "severity": "high",
+   "public_caution": false,
+   "linked_substation": {
+    "name": "上枝変電所",
+    "distance_km": 7.0,
+    "available_mw": 18,
+    "rank": "A",
+    "upper_considered_mw": null,
+    "relation": "名指し（連系先：上枝変電所F22線）"
+   }
+  },
+  {
+   "id": "H16",
+   "source": "電力会社メール（接続検討受付後の案内）",
+   "company": "関西電力送配電",
+   "title": "カルド木之本町蓄電所（MID-120）",
+   "address": "滋賀県長浜市木之本町廣瀬",
+   "lat": 35.499596,
+   "lng": 136.225601,
+   "upstream": "上位系（管内全域で増強要）",
+   "work_years": "長工期",
+   "cost": "高額負担金の見込み",
+   "charge_limit": "—",
+   "result": "取り下げ",
+   "date": "2026/7/27",
+   "severity": "high",
+   "linked_substation": {
+    "name": "高月町",
+    "distance_km": 3.5,
+    "available_mw": 13,
+    "rank": "A",
+    "upper_considered_mw": 13,
+    "relation": "最寄り"
+   }
+  },
+  {
+   "id": "H17",
+   "source": "電力会社メール（接続検討受付後の案内）",
+   "company": "関西電力送配電",
+   "title": "カルド前之庄蓄電所（MID-632）",
+   "address": "兵庫県姫路市夢前町前之庄",
+   "lat": 34.970455,
+   "lng": 134.687607,
+   "upstream": "上位系統の増強要",
+   "work_years": "長工期",
+   "cost": "高額負担金の見込み",
+   "charge_limit": "—",
+   "result": "取り下げ",
+   "date": "2026/8/17",
+   "severity": "high",
+   "linked_substation": {
+    "name": "神崎",
+    "distance_km": 7.9,
+    "available_mw": 19,
+    "rank": "A",
+    "upper_considered_mw": 0,
+    "relation": "最寄り"
+   }
+  },
+  {
+   "id": "H18",
+   "source": "電力会社メール（接続検討受付後の案内）",
+   "company": "中国電力ネットワーク",
+   "title": "カルド久井蓄電所（MID-955）",
+   "address": "広島県三原市久井町下津",
+   "lat": 34.521515,
+   "lng": 133.046967,
+   "upstream": "配電用変電所の増強要",
+   "work_years": "長工期",
+   "cost": "高額負担金の見込み",
+   "charge_limit": "—",
+   "result": "取り下げ",
+   "date": "2026/8/20",
+   "severity": "high",
+   "public_caution": false,
+   "linked_substation": {
+    "name": "三原変電所",
+    "distance_km": 14.1,
+    "available_mw": 12,
+    "rank": "A",
+    "upper_considered_mw": 12,
+    "relation": "最寄り（DB上。実際の供給点は未収録の久井配電塔の可能性）"
+   }
+  },
+  {
+   "id": "H19",
+   "source": "電力会社メール・電話（接続検討受付時）",
+   "company": "中国電力ネットワーク",
+   "title": "米子市彦名町（MID-147）",
+   "address": "鳥取県米子市彦名町",
+   "lat": 35.451988,
+   "lng": 133.284088,
+   "upstream": "上位系（設備名なし）",
+   "work_years": "—",
+   "cost": "負担可能上限額超過の見込み",
+   "charge_limit": "—",
+   "result": "取り下げ",
+   "date": "2026/9/3",
+   "severity": "high",
+   "public_caution": false,
+   "linked_substation": {
+    "name": "湊山変電所",
+    "distance_km": 3.1,
+    "available_mw": 14,
+    "rank": "A",
+    "upper_considered_mw": 0,
+    "relation": "最寄り（台帳の実測3.1km）"
    }
   }
  ]

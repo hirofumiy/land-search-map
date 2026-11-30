@@ -55,7 +55,11 @@ def main():
         sev = c.get('severity')
         if sev == 'resolved':
             continue  # 解消済みは注記しない
-        ls = c.get('linked_substation', {})
+        if c.get('public_caution') is False:
+            continue  # 上位系統逼迫に当たらない／紐付けが確定していない事例は公開注記しない
+        ls = c.get('linked_substation') or {}
+        if not isinstance(ls, dict):
+            continue
         name = ls.get('name')
         comp = c.get('company')
         if not name or not comp:

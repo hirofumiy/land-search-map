@@ -252,6 +252,10 @@ body { font-family: 'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif; overflow:
   font-size: 11px; color: #e2e8f0;
 }
 .hazard-toggle:hover { background: #334155; }
+/* 物件情報の一括非表示（ピン・リスト・件数） */
+body.props-hidden .prop-only { display: none !important; }
+body.props-hidden .stats-grid { grid-template-columns: 1fr; }
+body.props-hidden .prop-sub-toggle { opacity: .4; pointer-events: none; }
 .hazard-toggle.active { border-color: #3b82f6; background: #172554; }
 .hazard-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .hazard-switch { position: relative; width: 32px; height: 18px; flex-shrink: 0; }
@@ -747,19 +751,24 @@ body.rotate-bypassed #app { visibility: visible !important; }
         </div>
         <!-- 物件ピンの表示/非表示 -->
         <div style="margin-top:10px; padding-top:8px; border-top:1px solid #334155;">
-          <div class="section-title" style="margin-bottom:6px;">物件ピンの表示</div>
-          <div class="hazard-toggle" id="prop-sale-toggle">
+          <div class="section-title" style="margin-bottom:6px;">物件情報の表示</div>
+          <div class="hazard-toggle active" id="prop-all-toggle" style="margin-bottom:6px;">
+            <div class="hazard-dot" style="background:#3b82f6;"></div>
+            <span style="flex:1;">🗂 物件情報をまとめて表示</span>
+            <label class="hazard-switch" title="物件のピン・リスト・件数をまとめて表示/非表示"><input type="checkbox" id="prop-all-cb" checked><span class="slider"></span></label>
+          </div>
+          <div class="hazard-toggle prop-sub-toggle" id="prop-sale-toggle">
             <div class="hazard-dot" style="background:#22c55e;"></div>
             <span style="flex:1;">🏠 売出物件</span>
             <label class="hazard-switch"><input type="checkbox" id="prop-sale-cb" checked><span class="slider"></span></label>
           </div>
-          <div class="hazard-toggle" id="prop-jiage-toggle">
+          <div class="hazard-toggle prop-sub-toggle" id="prop-jiage-toggle">
             <div class="hazard-dot" style="background:#f59e0b;"></div>
             <span style="flex:1;">🎯 地上げ対象</span>
             <label class="hazard-switch"><input type="checkbox" id="prop-jiage-cb" checked><span class="slider"></span></label>
           </div>
           <div style="font-size:9px; color:#64748b; margin-top:3px; padding-left:4px;">
-            変電所ピンだけを見たいときはどちらもOFFにしてください
+            「まとめて表示」をOFFにすると、物件のピン・リスト・件数がすべて隠れます
           </div>
         </div>
       </div>
@@ -771,11 +780,11 @@ body.rotate-bypassed #app { visibility: visible !important; }
             <div class="stat-value" id="stat-substations">0</div>
             <div class="stat-label">変電所</div>
           </div>
-          <div class="stat-card">
+          <div class="stat-card prop-only">
             <div class="stat-value" id="stat-sale">0</div>
             <div class="stat-label">売出物件</div>
           </div>
-          <div class="stat-card">
+          <div class="stat-card prop-only">
             <div class="stat-value" id="stat-jiage">0</div>
             <div class="stat-label">地上げ対象</div>
           </div>
@@ -785,8 +794,8 @@ body.rotate-bypassed #app { visibility: visible !important; }
       <!-- Tabs -->
       <div class="tabs">
         <div class="tab active" data-tab="substations">変電所</div>
-        <div class="tab" data-tab="sale">売出物件</div>
-        <div class="tab" data-tab="jiage">地上げ対象</div>
+        <div class="tab prop-only" data-tab="sale">売出物件</div>
+        <div class="tab prop-only" data-tab="jiage">地上げ対象</div>
       </div>
 
       <!-- Tab: Substations -->
@@ -797,7 +806,7 @@ body.rotate-bypassed #app { visibility: visible !important; }
       </div>
 
       <!-- Tab: Sale Properties -->
-      <div class="tab-content" id="tab-sale">
+      <div class="tab-content prop-only" id="tab-sale">
         <div class="section" style="border-bottom:none;">
           <div class="section-title">売りに出ている物件</div>
           <div id="sale-list"></div>
@@ -805,7 +814,7 @@ body.rotate-bypassed #app { visibility: visible !important; }
       </div>
 
       <!-- Tab: Jiage Targets -->
-      <div class="tab-content" id="tab-jiage">
+      <div class="tab-content prop-only" id="tab-jiage">
         <div class="section" style="border-bottom:none;">
           <div class="section-title">地上げ対象エリア</div>
           <div id="jiage-list"></div>
@@ -2016,7 +2025,7 @@ function intelPopupHtml(c) {
   return `<div class="popup-title" style="color:${intelSevColor(c.severity)};">🔒 接続検討: ${c.title}</div>
     <div class="popup-row" style="font-size:10px;color:#94a3b8;">${c.source} ／ ${c.company} ／ ${c.date}</div>
     <div class="popup-hazard">
-      <div class="popup-row" style="font-size:11.5px;"><b>逼迫した上位系統:</b> ${c.upstream}</div>
+      <div class="popup-row" style="font-size:11.5px;"><b>制約の内容:</b> ${c.upstream}</div>
       <div class="popup-row" style="font-size:11.5px;"><b>想定工期:</b> ${c.work_years}</div>
       <div class="popup-row" style="font-size:11.5px;color:#dc2626;font-weight:700;"><b>概算工事費:</b> ${c.cost}</div>
       ${c.charge_limit && c.charge_limit !== '—' ? `<div class="popup-row" style="font-size:11px;"><b>充電制限:</b> ${c.charge_limit}</div>` : ''}
@@ -2186,9 +2195,11 @@ function renderSubstations() {
 }
 
 // ===== 物件ピンの表示/非表示 =====
-// 売出物件・地上げ対象それぞれのピンを地図に出すか（リストと件数は従来どおり全件表示）
+// 売出物件・地上げ対象それぞれのピンを地図に出すか（個別スイッチではリストと件数は全件表示のまま。一括スイッチOFF時はリスト・件数も隠す）
 let showSalePins = true, showJiagePins = true;
+let showPropInfo = true;   // 一括スイッチ（OFFでピン・リスト・件数をすべて隠す）
 function isPinVisible(status) {
+  if (!showPropInfo) return false;
   return status === 'sale' ? showSalePins : showJiagePins;
 }
 
@@ -2389,11 +2400,28 @@ function applyFilters() {
     cb.addEventListener('change', () => {
       setter(cb.checked);
       localStorage.setItem(key, cb.checked ? '1' : '0');
-      renderProperties();
+      // ハザードフィルタ適用中は、フィルタ付きの描画経路で描き直す（素の描画だと除外が外れる）
+      if (typeof hazardFilterEnabled !== 'undefined' && hazardFilterEnabled) renderPropertiesWithHazardFilter();
+      else renderProperties();
     });
   };
   bind('prop-sale-cb',  'bl_show_sale_pins',  v => { showSalePins = v; });
   bind('prop-jiage-cb', 'bl_show_jiage_pins', v => { showJiagePins = v; });
+  // 一括スイッチ：ピンに加えてリストのタブと件数カードも隠す
+  bind('prop-all-cb', 'bl_show_prop_info', v => {
+    showPropInfo = v;
+    document.body.classList.toggle('props-hidden', !v);
+    const row = document.getElementById('prop-all-toggle');
+    if (row) row.classList.toggle('active', v);
+    if (!v) {
+      // 物件タブを開いたまま隠すと空白になるため、変電所タブへ戻す
+      const act = document.querySelector('.tab.active');
+      if (act && act.dataset.tab !== 'substations') {
+        const sub = document.querySelector('.tab[data-tab="substations"]');
+        if (sub) sub.click();
+      }
+    }
+  });
 })();
 
 // ===== Search =====
@@ -2521,16 +2549,106 @@ async function searchAddress() {
   }
 
   // ③ 通常の住所検索
-  fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(q)}`)
-    .then(r => r.json())
-    .then(data => {
-      if (data && data.length > 0) {
-        const lat = data[0].geometry.coordinates[1];
-        const lng = data[0].geometry.coordinates[0];
-        map.setView([lat, lng], 15);
-        placeSearchPin(lat, lng, q);
-      } else alert('該当する住所が見つかりませんでした。');
-    }).catch(() => alert('検索エラー'));
+  const btn = document.getElementById('search-btn');
+  const origText = btn.textContent;
+  try {
+    const data = await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(q)}`).then(r => r.json());
+    if (!data || data.length === 0) { alert('該当する住所が見つかりませんでした。'); return; }
+    const lat = data[0].geometry.coordinates[1];
+    const lng = data[0].geometry.coordinates[0];
+    // 国土地理院の住所検索は地番まで解決できず、大字・町の代表点を返すことが多い。
+    // 入力に地番があり、検索結果が大字止まりのときは、公図（登記所備付地図）から同じ地番の筆を探してそこへピンを立てる。
+    const chiban = extractChiban(q);
+    const title = ((data[0].properties && data[0].properties.title) || '').normalize('NFKC');
+    const resolvedToNumber = /[0-9]/.test(title);
+    if (chiban && !resolvedToNumber) {
+      btn.textContent = '地番を検索中…'; btn.disabled = true;
+      let hit = null;
+      try { hit = await findParcelByChiban(lat, lng, chiban, q); } catch (e) { console.warn('[地番検索] 失敗', e); }
+      btn.textContent = origText; btn.disabled = false;
+      if (hit) {
+        map.setView([hit.lat, hit.lng], 17);
+        placeSearchPin(hit.lat, hit.lng, `${q}<div style="font-size:10px;font-weight:400;color:#16a34a;">公図の地番 ${hit.chiban}${hit.daiji ? '（' + hit.daiji + '）' : ''} の筆に一致</div>`);
+        return;
+      }
+      map.setView([lat, lng], 15);
+      placeSearchPin(lat, lng, `${q}<div style="font-size:10px;font-weight:400;color:#d97706;">⚠ 地番の筆を特定できませんでした。ピンは「${title || '町・大字'}」の代表点です</div>`);
+      return;
+    }
+    map.setView([lat, lng], 15);
+    placeSearchPin(lat, lng, q);
+  } catch (e) {
+    btn.textContent = origText; btn.disabled = false;
+    alert('検索エラー');
+  }
+}
+
+// 入力住所の末尾から地番を取り出す（例:「…大字山口1906-1」「…山口1906番地1」→ "1906-1"）
+function extractChiban(q) {
+  const s = q.normalize('NFKC').replace(/\s+/g, '');
+  const m = s.match(/(\d+)(?:(?:番地?の?|[-‐−–ーの])(\d+))?(?:(?:号|[-‐−–ーの])(\d+))?(?:番地?|号)?$/);
+  if (!m) return null;
+  return [m[1], m[2], m[3]].filter(Boolean).join('-');
+}
+
+// 公図タイルから、基準点の周辺で同じ地番の筆を探す（近い順に輪を広げ、約3km圏まで）
+async function findParcelByChiban(baseLat, baseLng, chiban, q) {
+  if (typeof Pbf === 'undefined' || typeof VectorTile === 'undefined') return null;
+  const base = await findCadastralTile(baseLat, baseLng);
+  if (!base) return null;   // 公図未整備エリア
+  const z = base.z, extent = 4096;
+  const maxRing = z >= 16 ? 6 : (z === 15 ? 3 : 2);
+  const qn = q.normalize('NFKC').replace(/\s+/g, '');
+  const norm = v => String(v == null ? '' : v).normalize('NFKC').replace(/\s+/g, '');
+  const scanTile = async (tx, ty) => {
+    let res;
+    try { res = await fetchTileWithRetry(z, tx, ty, 1); } catch (e) { return []; }
+    if (!res || !res.data) return [];
+    const layer = new VectorTile(new Pbf(new Uint8Array(res.data))).layers['fude'];
+    if (!layer) return [];
+    const out = [];
+    for (let i = 0; i < layer.length; i++) {
+      const feat = layer.feature(i);
+      if (feat.type !== 3) continue;
+      const pr = feat.properties || {};
+      if (norm(pr['地番']) !== chiban) continue;
+      // 大字名は版により「大字名」または「地番区域」（例: 筑紫野市_大字山口___）に入っている
+      let daiji = norm(pr['大字名']);
+      if (!daiji && pr['地番区域']) {
+        const parts = norm(pr['地番区域']).split('_').filter(Boolean);
+        daiji = (parts[1] || '').replace(/^大字/, '');
+      }
+      const geom = feat.loadGeometry();
+      if (!geom.length) continue;
+      const c = ringCenterLngLat(geom[0], tx, ty, z, extent);
+      out.push({ lat: c.lat, lng: c.lng, chiban, daiji, daijiMatch: daiji ? qn.includes(daiji) : null, area: polygonArea(geom[0]) });
+    }
+    return out;
+  };
+  let found = [];
+  const deadline = Date.now() + 15000;   // 見つからない場合に待たせすぎないための上限（15秒）
+  for (let r = 0; r <= maxRing; r++) {
+    if (Date.now() > deadline) break;
+    const jobs = [];
+    for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      jobs.push(scanTile(base.tileX + dx, base.tileY + dy));
+    }
+    const ring = (await Promise.race([
+      Promise.all(jobs),
+      new Promise(res => setTimeout(() => res([]), Math.max(0, deadline - Date.now()))),
+    ])).flat();
+    // 大字名が入力と食い違う筆（隣の大字の同じ地番）は除外。大字名を持たないデータは候補に残す
+    found = found.concat(ring.filter(h => h.daijiMatch !== false));
+    if (found.some(h => h.daijiMatch === true) || (found.length && r >= 1)) break;
+  }
+  if (!found.length) return null;
+  const d2 = h => Math.pow(h.lat - baseLat, 2) + Math.pow((h.lng - baseLng) * Math.cos(baseLat * Math.PI / 180), 2);
+  found.sort((a, b) => (b.daijiMatch === true) - (a.daijiMatch === true) || d2(a) - d2(b));
+  const best = found[0];
+  // 公図ズレ補正（表示オフセット）を足して、地図上の表示位置に合わせる
+  const { dLat, dLng } = meterToLngLat(cadastralOffset.x, cadastralOffset.y, best.lat);
+  return { lat: best.lat + dLat, lng: best.lng + dLng, chiban: best.chiban, daiji: best.daiji };
 }
 document.getElementById('search-btn').addEventListener('click', searchAddress);
 document.getElementById('search-input').addEventListener('keydown', e => { if (e.key==='Enter') searchAddress(); });
