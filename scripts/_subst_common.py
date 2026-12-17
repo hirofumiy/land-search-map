@@ -17,6 +17,11 @@
 3. 同名の変電所が別の地区ファイルにある場合
    名前だけで決めず、地図上でいちばん近い「その地区に確実に属する変電所」
    を持つ地区ファイルの行を採る。
+
+4. 公式CSV側の名前にだけ電圧が付いている場合（2026-12-10 追加）
+   地図側が「岸井」、公式CSV側が「岸井(6kV)」「岸井(22kV)」のように分かれて
+   いると名前が一致せず旧値のまま残る。完全一致する行が無いときに限り、
+   末尾の「(…kV…)」を外した名前で照合し、2 の順で行を選ぶ。
 """
 
 import csv
@@ -31,6 +36,7 @@ UNDISCLOSED_NOTE = "空き容量（当該設備）は電力会社が非公開と
 STALE_NOTE_PREFIXES = ("空き容量（当該設備）は電力会社が非公開", "空き容量データ未公開")
 RANK_NOTE = "S>=20MW, A>=10, B>=5, C>=1, D<=0 (2026-06-10ひろ社長承認)"
 DATE_RE = re.compile(r'(20\d\d)年\s*(\d{1,2})月\s*(\d{1,2})日')
+VOLT_SUFFIX_RE = re.compile(r'\(\d+(?:\.\d+)?kV[^()]*\)$')
 
 
 def rank_from_mw(mw):
@@ -54,13 +60,13 @@ def _read_rows(path: Path):
         return list(csv.reader(fh))
 
 
-def _file_date(rows):
+def _file_date(rows, date_word="更新"):
     """先頭数行から「YYYY年M月D日」を拾う。返り値 (表示用文字列, 比較用タプル)"""
     for r in rows[:3]:
         m = DATE_RE.search(','.join(r))
         if m:
             y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
-            return f"{y}年{mo}月{d}日更新", (y, mo, d)
+            return f"{y}年{mo}月{d}日{date_word}", (y, mo, d)
     return None, None
 
 
@@ -76,14 +82,14 @@ def voltage_class(row):
     return 0
 
 
-def load_candidates(csv_dir: Path, short_name, to_num):
+def load_candidates(csv_dir: Path, short_name, to_num, date_word="更新"):
     """全CSVを読み、短縮名 → 候補行のリスト を返す"""
     by_name = defaultdict(list)
     file_dates = {}
     skipped = []
     for path in sorted(Path(csv_dir).glob("*.csv")):
         rows = _read_rows(path)
-        date_str, date_key = _file_date(rows)
+        date_str, date_key = _file_date(rows, date_word)
         file_dates[path.name] = (date_str, date_key)
         header_idx = next((i for i, r in enumerate(rows) if r and '変電所名' in ','.join(r)), None)
         if header_idx is None:
@@ -126,7 +132,19 @@ def load_candidates(csv_dir: Path, short_name, to_num):
     if skipped:
         # 読めないファイルを黙って飛ばすと、その地区が旧値のまま残る。必ず止める。
         raise SystemExit(f"読み取れないCSVがあります（列名の変更の可能性）: {skipped}")
-    return by_name, file_dates
+    # 完全一致が無い名前に限り、末尾の電圧表記を外した名前でも引けるようにする
+    by_base = defaultdict(list)
+    for name, cands in by_name.items():
+        base = VOLT_SUFFIX_RE.sub('', name)
+        if base and base != name:
+            by_base[base].extend(cands)
+    merged = dict(by_name)
+    fallback_names = set()
+    for base, cands in by_base.items():
+        if base not in merged:
+            merged[base] = cands
+            fallback_names.add(base)
+    return merged, file_dates, fallback_names
 
 
 def _dist(a, b):
@@ -175,9 +193,10 @@ def select_rows(feats, by_name, short_name):
     return chosen, unmatched, by_proximity
 
 
-def run(company, label, source, csv_dir, short_name, to_num, substations: Path, log_prefix):
+def run(company, label, source, csv_dir, short_name, to_num, substations: Path, log_prefix,
+        date_word="更新"):
     print(f"⚡ {label} 変圧器CSV読み込み")
-    by_name, file_dates = load_candidates(csv_dir, short_name, to_num)
+    by_name, file_dates, fallback_names = load_candidates(csv_dir, short_name, to_num, date_word)
     keys = sorted({k for _, k in file_dates.values() if k})
     print(f"  変電所ユニーク数: {len(by_name)}")
 
@@ -187,6 +206,10 @@ def run(company, label, source, csv_dir, short_name, to_num, substations: Path, 
     old_dist = Counter(f["properties"].get("estimated_cost_rank") for f in feats)
 
     chosen, unmatched, by_proximity = select_rows(feats, by_name, short_name)
+    by_base_name = [feats[i]["properties"]["name"] for i in chosen
+                    if short_name(feats[i]["properties"]["name"]) in fallback_names]
+    if by_base_name:
+        print(f"  電圧表記を外した名前で照合: {len(by_base_name)}件 {by_base_name}")
     updated, undisclosed, rank_changes = 0, [], []
     for i, row in chosen.items():
         p = feats[i]["properties"]
@@ -228,7 +251,7 @@ def run(company, label, source, csv_dir, short_name, to_num, substations: Path, 
     else:
         def fmt(k):
             return f"{k[0]}年{k[1]}月{k[2]}日"
-        dsd = f"{fmt(keys[-1])}更新"
+        dsd = f"{fmt(keys[-1])}{date_word}"
         if len(keys) > 1:
             dsd = (f"{fmt(keys[-1])}時点の公開版（更新日は地区により異なる。"
                    f"最新は{keys[-1][1]}月{keys[-1][2]}日、最も古い地区は{fmt(keys[0])}）")
@@ -260,7 +283,7 @@ def run(company, label, source, csv_dir, short_name, to_num, substations: Path, 
     log_path.write_text(json.dumps({
         "updated_at": datetime.now().isoformat(), "company": company,
         "updated": updated, "no_data": len(undisclosed), "undisclosed": undisclosed,
-        "unmatched": unmatched, "by_proximity": by_proximity,
+        "unmatched": unmatched, "by_proximity": by_proximity, "by_base_name": by_base_name,
         "old_dist": dict(old_dist), "new_dist": dict(new_dist),
         "rank_changes": [{"name": n, "old_mw": om, "old_rank": orank, "new_mw": nm, "new_rank": nr}
                          for n, om, orank, nm, nr in rank_changes],

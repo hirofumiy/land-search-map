@@ -31,6 +31,8 @@ from pathlib import Path
 SUBSTATIONS = Path(__file__).resolve().parent.parent / "substations.json"
 COMPANY = "東京電力パワーグリッド"
 UNDISCLOSED_NOTE = "空き容量（当該設備）は電力会社が非公開としている設備です"
+# 配電用（6kV向け）の行が無く、22kV等の値だけが公開されている変電所に付ける注記
+OTHER_VOLT_PREFIX = "6kV（高圧）向けの配電用変圧器は掲載がなく"
 
 # col0 例: 「変東京都（23区） 配電用変電所 1」「変静岡県（富士川以東） 配電用変電所」
 # 県名の後に地区注記（…）が入ることがあるため括弧を許容する
@@ -149,6 +151,7 @@ def main():
 
     old_dist = Counter(f["properties"].get("estimated_cost_rank") for f in feats)
     updated, rank_changes, unmatched, no_data = 0, [], [], 0
+    other_volt = []
     # 名前のみフォールバック（県をまたいで一意の場合）
     by_name = {}
     for (pref, name), row in lookup.items():
@@ -182,17 +185,32 @@ def main():
             continue
         new_mw = int(new_mw) if float(new_mw).is_integer() else new_mw
         old_mw, old_rank = p.get("available_capacity_mw"), p.get("estimated_cost_rank")
+        detail = f"{row['tier']}"
+        if row.get('units'): detail += f" {int(row['units'])}台"
+        if row.get('capacity_mw'): detail += f" 設備{int(row['capacity_mw'])}MW 運用{int(row['op_capacity_mw'])}MW"
+        official = (f"【公式データ TEPCO {data_date or '日付表記なし'}】予想潮流等一覧表（変電所）CSVより。"
+                    f"{detail} 空容量(当該設備){new_mw}MW")
+        if row['tier'] != '配電用変電所':
+            # 配電用の行が無く 22kV 等の値だけが公開されている変電所。22kV は特別高圧で、
+            # 高圧6kV連系の空きではないため、ランクは付けず値は注記に残す（2026-12-10）
+            other_volt.append(p["name"])
+            p["available_capacity_mw"] = None
+            p["estimated_cost_rank"] = None
+            if "rank" in p:
+                p["rank"] = None
+            p["can_connect_2mw"] = None
+            p["data_note"] = f"{OTHER_VOLT_PREFIX}、公開されているのは{row['tier']}側の空き容量（{new_mw}MW）です"
+            p["notes"] = official
+            if old_rank is not None:
+                rank_changes.append((p["name"], p.get("prefecture"), old_mw, old_rank, None, None))
+            continue
         new_rank = rank_from_mw(new_mw)
         p["available_capacity_mw"] = new_mw
         p["estimated_cost_rank"] = new_rank
         p["can_connect_2mw"] = new_mw >= 2
-        if str(p.get("data_note", "")).startswith((UNDISCLOSED_NOTE[:18], "空き容量データ未公開")):
+        if str(p.get("data_note", "")).startswith((UNDISCLOSED_NOTE[:18], "空き容量データ未公開", OTHER_VOLT_PREFIX)):
             p.pop("data_note")  # 値が公開されているので「非公開／未公開」の注記を外す
-        detail = f"{row['tier']}"
-        if row.get('units'): detail += f" {int(row['units'])}台"
-        if row.get('capacity_mw'): detail += f" 設備{int(row['capacity_mw'])}MW 運用{int(row['op_capacity_mw'])}MW"
-        p["notes"] = (f"【公式データ TEPCO {data_date or '2026年9月2日時点'}】予想潮流等一覧表（変電所）CSVより。"
-                      f"{detail} 空容量(当該設備){new_mw}MW")
+        p["notes"] = official
         updated += 1
         if old_rank != new_rank:
             rank_changes.append((p["name"], p.get("prefecture"), old_mw, old_rank, new_mw, new_rank))
@@ -201,7 +219,9 @@ def main():
     prev = meta.setdefault("company_data_updates", {}).get(COMPANY, {})
     meta.setdefault("company_data_updates", {})[COMPANY] = {
         "last_updated": datetime.now().strftime("%Y-%m-%d"),
-        "data_source_date": (f"{data_date}（空容量が非公開の{no_data}件はランクなし）" if data_date and no_data
+        "data_source_date": (f"{data_date}（空容量が非公開の{no_data}件"
+                             + (f"と22kV側のみ公開の{len(other_volt)}件" if other_volt else "")
+                             + "はランクなし）" if data_date and no_data
                              else data_date or prev.get("data_source_date")),
         "source": "予想潮流等一覧表（変電所）CSV 全14都県",
         "rank_thresholds": "S>=20MW, A>=10, B>=5, C>=1, D<=0 (2026-06-10ひろ社長承認)",
@@ -211,7 +231,7 @@ def main():
     SUBSTATIONS.write_text(json.dumps(db, ensure_ascii=False, indent=1))
 
     new_dist = Counter(f["properties"].get("estimated_cost_rank") for f in feats)
-    print(f"更新: {updated}件 / 非公開: {no_data}件 / 未マッチ: {len(unmatched)}件 / ランク変更: {len(rank_changes)}件")
+    print(f"更新: {updated}件 / 非公開: {no_data}件 / 22kV側のみ: {len(other_volt)}件 / 未マッチ: {len(unmatched)}件 / ランク変更: {len(rank_changes)}件")
     print("旧ランク分布:", dict(old_dist))
     print("新ランク分布:", dict(new_dist))
     print("\n--- ランク変更サンプル ---")
@@ -222,7 +242,7 @@ def main():
     log_path = Path(__file__).parent / f"update_log_tepco_csv_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     log_path.write_text(json.dumps({
         "updated_at": datetime.now().isoformat(), "company": COMPANY,
-        "updated": updated, "no_data": no_data, "unmatched": unmatched,
+        "updated": updated, "no_data": no_data, "other_volt": other_volt, "unmatched": unmatched,
         "old_dist": dict(old_dist), "new_dist": dict(new_dist),
         "rank_changes": [{"name": n, "pref": pr, "old_mw": om, "old_rank": orank, "new_mw": nm, "new_rank": nr}
                          for n, pr, om, orank, nm, nr in rank_changes],
