@@ -3086,7 +3086,7 @@ async function renderPropertiesWithHazardFilter() {
 // ===== Data Loading =====
 async function loadData() {
   try {
-    const res = await fetch('substations.json?v=0.4.1');
+    const res = await fetch('substations.json?v=0.4.2');
     if (!res.ok) throw new Error();
     substationsData = await res.json();
     // データ時点をメタデータから表示

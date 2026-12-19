@@ -104,16 +104,12 @@
     "name": "鹿嶋変電所",
     "company": "東京電力パワーグリッド",
     "prefecture": "茨城県",
-    "voltage": "66kV",
-    "available_capacity_mw": 10,
-    "can_connect_2mw": true,
-    "reinforcement_needed": "不要",
-    "estimated_cost_rank": "A",
-    "estimated_cost_yen_min": 1000000,
-    "estimated_cost_yen_max": 3000000,
-    "area": "鹿行地区",
-    "notes": "【公式データ TEPCO 2026/3/23時点】配電用では「神栖」66/6.6kV 2台 設備38MW 空容量10MW。鹿島は154kV一次変電所",
-    "geocode_source": "Google Maps API v2 (東京電力 鹿嶋変電所)"
+    "available_capacity_mw": null,
+    "can_connect_2mw": null,
+    "estimated_cost_rank": null,
+    "notes": "以前の登録データです。現在の公開一覧に掲載がないため、空き容量・ランクは表示していません",
+    "geocode_source": "Google Maps API v2 (東京電力 鹿嶋変電所)",
+    "data_note": "電力会社の公開一覧（2026年11月2日時点）に、この名前の変電所の掲載がありません"
    }
   },
   {
@@ -188,16 +184,12 @@
     "name": "東海変電所",
     "company": "東京電力パワーグリッド",
     "prefecture": "茨城県",
-    "voltage": "66kV",
-    "available_capacity_mw": 0,
-    "can_connect_2mw": false,
-    "reinforcement_needed": "軽微",
-    "estimated_cost_rank": "D",
-    "estimated_cost_yen_min": 1000000,
-    "estimated_cost_yen_max": 3000000,
-    "area": "県北地区",
-    "notes": "【公式データ TEPCO 2026/3/23時点】東海エリアは上位系制約大。要接続検討",
-    "geocode_source": "Google Maps API v2 (東海変電所 茨城県)"
+    "available_capacity_mw": null,
+    "can_connect_2mw": null,
+    "estimated_cost_rank": null,
+    "notes": "以前の登録データです。現在の公開一覧に掲載がないため、空き容量・ランクは表示していません",
+    "geocode_source": "Google Maps API v2 (東海変電所 茨城県)",
+    "data_note": "電力会社の公開一覧（2026年11月2日時点）に、この名前の変電所の掲載がありません"
    }
   },
   {
@@ -350,16 +342,12 @@
     "name": "匝瑳変電所",
     "company": "東京電力パワーグリッド",
     "prefecture": "千葉県",
-    "voltage": "66kV",
-    "available_capacity_mw": 3,
-    "can_connect_2mw": true,
-    "reinforcement_needed": "不要",
-    "estimated_cost_rank": "C",
-    "estimated_cost_yen_min": 100000,
-    "estimated_cost_yen_max": 1000000,
-    "area": "九十九里",
-    "notes": "【公式データ TEPCO 2026/3/23時点】配電用では「笹川」66/6.6kV 2台 設備19MW 空容量3MW。八日市場エリア",
-    "geocode_source": "Google Maps API v2 (東京電力 匝瑳変電所)"
+    "available_capacity_mw": null,
+    "can_connect_2mw": null,
+    "estimated_cost_rank": null,
+    "notes": "以前の登録データです。現在の公開一覧に掲載がないため、空き容量・ランクは表示していません",
+    "geocode_source": "Google Maps API v2 (東京電力 匝瑳変電所)",
+    "data_note": "電力会社の公開一覧（2026年11月2日時点）に、この名前の変電所の掲載がありません"
    }
   },
   {
@@ -427,16 +415,12 @@
     "name": "那須変電所",
     "company": "東京電力パワーグリッド",
     "prefecture": "栃木県",
-    "voltage": "66kV",
-    "available_capacity_mw": 24,
-    "can_connect_2mw": true,
-    "reinforcement_needed": "不要",
-    "estimated_cost_rank": "S",
-    "estimated_cost_yen_min": 100000,
-    "estimated_cost_yen_max": 1000000,
-    "area": "那須地区",
-    "notes": "那須塩原市。観光地だが電力需要は限定的で空容量豊富",
-    "geocode_source": "Google Maps API v2 (東京電力 那須変電所)"
+    "available_capacity_mw": null,
+    "can_connect_2mw": null,
+    "estimated_cost_rank": null,
+    "notes": "以前の登録データです。現在の公開一覧に掲載がないため、空き容量・ランクは表示していません",
+    "geocode_source": "Google Maps API v2 (東京電力 那須変電所)",
+    "data_note": "電力会社の公開一覧（2026年11月2日時点）に、この名前の変電所の掲載がありません"
    }
   },
   {
@@ -452,16 +436,12 @@
     "name": "日光変電所",
     "company": "東京電力パワーグリッド",
     "prefecture": "栃木県",
-    "voltage": "66kV",
-    "available_capacity_mw": 20,
-    "can_connect_2mw": true,
-    "reinforcement_needed": "不要",
-    "estimated_cost_rank": "S",
-    "estimated_cost_yen_min": 100000,
-    "estimated_cost_yen_max": 1000000,
-    "area": "日光地区",
-    "notes": "日光市。水力発電との連携が期待できる",
-    "geocode_source": "Google Maps API v2 (東京電力 日光変電所)"
+    "available_capacity_mw": null,
+    "can_connect_2mw": null,
+    "estimated_cost_rank": null,
+    "notes": "以前の登録データです。現在の公開一覧に掲載がないため、空き容量・ランクは表示していません",
+    "geocode_source": "Google Maps API v2 (東京電力 日光変電所)",
+    "data_note": "電力会社の公開一覧（2026年11月2日時点）に、この名前の変電所の掲載がありません"
    }
   },
   {
@@ -511,16 +491,12 @@
     "name": "相模湖変電所",
     "company": "東京電力パワーグリッド",
     "prefecture": "神奈川県",
-    "voltage": "66kV",
-    "available_capacity_mw": 10,
-    "can_connect_2mw": true,
-    "reinforcement_needed": "軽微",
-    "estimated_cost_rank": "A",
-    "estimated_cost_yen_min": 3000000,
-    "estimated_cost_yen_max": 5000000,
-    "area": "相模原西部",
-    "notes": "相模原市緑区。都市近郊だがダム周辺に用地の可能性",
-    "geocode_source": "Google Maps API v2 (東京電力 相模湖変電所)"
+    "available_capacity_mw": null,
+    "can_connect_2mw": null,
+    "estimated_cost_rank": null,
+    "notes": "以前の登録データです。現在の公開一覧に掲載がないため、空き容量・ランクは表示していません",
+    "geocode_source": "Google Maps API v2 (東京電力 相模湖変電所)",
+    "data_note": "電力会社の公開一覧（2026年11月2日時点）に、この名前の変電所の掲載がありません"
    }
   },
   {
@@ -926,21 +902,17 @@
     "name": "豊岡変電所",
     "company": "関西電力送配電",
     "prefecture": "兵庫県",
-    "voltage": "66kV",
-    "available_capacity_mw": 19.0,
-    "can_connect_2mw": true,
-    "reinforcement_needed": "不要",
-    "estimated_cost_rank": "A",
-    "estimated_cost_yen_min": 100000,
-    "estimated_cost_yen_max": 1000000,
-    "area": "但馬地区",
-    "notes": "豊岡市。但馬地方の中心。コウノトリの郷公園周辺で自然エネルギー関心が高い",
+    "available_capacity_mw": null,
+    "can_connect_2mw": null,
+    "estimated_cost_rank": null,
+    "notes": "以前の登録データです。現在の公開一覧に掲載がないため、空き容量・ランクは表示していません",
     "geocode_source": "Google Maps API v2 (豊岡変電所 兵庫県)",
     "data_date": "不明",
     "kansai_reinforce": {
      "region": "兵庫県全域",
      "note": "関西電力『大規模な上位系統増強が必要となる地域』（工期概ね4〜10年／2026年5月時点）"
-    }
+    },
+    "data_note": "電力会社の公開一覧（2026年12月16日版）に、この名前の変電所の掲載がありません"
    }
   },
   {
@@ -987,20 +959,16 @@
     "name": "丹波変電所",
     "company": "関西電力送配電",
     "prefecture": "兵庫県",
-    "voltage": "66kV",
-    "available_capacity_mw": 18,
-    "can_connect_2mw": true,
-    "reinforcement_needed": "不要",
-    "estimated_cost_rank": "A",
-    "estimated_cost_yen_min": 1000000,
-    "estimated_cost_yen_max": 2500000,
-    "area": "丹波地区",
-    "notes": "丹波市。農業地帯で用地取得が比較的容易",
+    "available_capacity_mw": null,
+    "can_connect_2mw": null,
+    "estimated_cost_rank": null,
+    "notes": "以前の登録データです。現在の公開一覧に掲載がないため、空き容量・ランクは表示していません",
     "geocode_source": "Google Maps API v2 (関西電力 丹波変電所)",
     "kansai_reinforce": {
      "region": "兵庫県全域",
      "note": "関西電力『大規模な上位系統増強が必要となる地域』（工期概ね4〜10年／2026年5月時点）"
-    }
+    },
+    "data_note": "電力会社の公開一覧（2026年12月16日版）に、この名前の変電所の掲載がありません"
    }
   },
   {
@@ -1115,21 +1083,17 @@
     "name": "舞鶴変電所",
     "company": "関西電力送配電",
     "prefecture": "京都府",
-    "voltage": "66kV",
-    "available_capacity_mw": 18,
-    "can_connect_2mw": true,
-    "reinforcement_needed": "不要",
-    "estimated_cost_rank": "A",
-    "estimated_cost_yen_min": 1000000,
-    "estimated_cost_yen_max": 2500000,
-    "area": "京都府北部",
-    "notes": "舞鶴市。旧海軍施設跡地の活用可能性",
+    "available_capacity_mw": null,
+    "can_connect_2mw": null,
+    "estimated_cost_rank": null,
+    "notes": "以前の登録データです。現在の公開一覧に掲載がないため、空き容量・ランクは表示していません",
     "geocode_source": "Google Maps API v2 (関西電力 舞鶴変電所)",
     "kansai_reinforce": {
      "region": "京都府北部",
      "note": "関西電力『大規模な上位系統増強が必要となる地域』（工期概ね4〜10年／2026年5月時点）",
      "muni": "舞鶴市"
-    }
+    },
+    "data_note": "電力会社の公開一覧（2026年12月16日版）に、この名前の変電所の掲載がありません"
    }
   },
   {
@@ -2214,17 +2178,13 @@
     "name": "萩変電所",
     "company": "中国電力ネットワーク",
     "prefecture": "山口県",
-    "voltage": "66kV",
-    "available_capacity_mw": 0,
-    "can_connect_2mw": false,
-    "reinforcement_needed": "不要",
-    "estimated_cost_rank": "D",
-    "estimated_cost_yen_min": 100000,
-    "estimated_cost_yen_max": 1000000,
-    "area": "山口県北部",
-    "notes": "萩市。日本海側で需要が少なく空容量豊富",
+    "available_capacity_mw": null,
+    "can_connect_2mw": null,
+    "estimated_cost_rank": null,
+    "notes": "以前の登録データです。現在の公開一覧に掲載がないため、空き容量・ランクは表示していません",
     "geocode_source": "Google Maps API v2 (中国電力 萩変電所)",
-    "data_date": "2026/04"
+    "data_date": "2026/04",
+    "data_note": "電力会社の公開一覧（2026年11月27日版）に、この名前の変電所の掲載がありません"
    }
   },
   {
@@ -135819,14 +135779,13 @@
     "name": "通町変電所",
     "company": "東京電力パワーグリッド",
     "prefecture": "東京都",
-    "available_capacity_mw": 19,
+    "available_capacity_mw": null,
     "rank": null,
     "voltage_kv": "66",
-    "data_note": "空き容量データ未公開（潮流実績より変電所名を収集）",
-    "max_load_mw": 9.0,
-    "estimated_cost_rank": "A",
-    "can_connect_2mw": true,
-    "notes": "【公式データ TEPCO 2026/4/30時点】予想潮流等一覧表（変電所）より。配電用変電所 3台 設備57MW 運用59MW 空容量(当該設備)19MW",
+    "data_note": "電力会社の公開一覧（2026年11月2日時点）に、この名前の変電所の掲載がありません",
+    "estimated_cost_rank": null,
+    "can_connect_2mw": null,
+    "notes": "以前の登録データです。現在の公開一覧に掲載がないため、空き容量・ランクは表示していません",
     "upper_grid": "基幹 500kV 47",
     "upper_route": [
      {
