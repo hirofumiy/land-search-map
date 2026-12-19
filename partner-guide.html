@@ -360,7 +360,7 @@ body {
       <div class="overview-card">
         <div class="overview-card-icon">⚡</div>
         <div class="overview-card-title">サービスの目的</div>
-        <div class="overview-card-text">系統用蓄電池（2MW/8MWh）を接続できる変電所を日本全国から探索。空き容量ランク・コスト・距離で絞り込みができる専用マップです。</div>
+        <div class="overview-card-text">系統用蓄電池（2MW/8MWh）を接続できる変電所を日本全国から探索。空き容量ランク・電力会社・距離で絞り込みができる専用マップです。</div>
       </div>
       <div class="overview-card">
         <div class="overview-card-icon">🏭</div>
@@ -370,7 +370,7 @@ body {
       <div class="overview-card">
         <div class="overview-card-icon">📊</div>
         <div class="overview-card-title">データソース</div>
-        <div class="overview-card-text">各電力会社が公式公開する「系統空き容量マップ」を解析・整理。関西・中部・九州・中国・東北電力の変電所データを搭載（計2,800件超）。</div>
+        <div class="overview-card-text">各電力会社が公式に公開する空き容量のデータを解析・整理。東京・中部・関西・九州・中国・東北・北陸・北海道の8電力会社エリアの変電所データを搭載（計4,900件超）。</div>
       </div>
       <div class="overview-card">
         <div class="overview-card-icon">🔄</div>
@@ -382,7 +382,7 @@ body {
     <ul class="feature-list">
       <li>
         <span class="icon">🗺</span>
-        <div><span class="feat-title">全国変電所マップ（2,800件超）</span>関西・中部・九州・中国・東北電力の変電所データをリアルタイム表示。S〜Dのランクでフィルタリング可能。</div>
+        <div><span class="feat-title">全国変電所マップ（4,900件超）</span>東京・中部・関西・九州・中国・東北・北陸・北海道の8電力会社エリアの変電所データを表示。ランクでフィルタリング可能。</div>
       </li>
       <li>
         <span class="icon">📍</span>
@@ -403,50 +403,50 @@ body {
   <div class="section">
     <div class="section-number">SECTION 02</div>
     <div class="section-title">🏆 変電所ランク基準</div>
-    <p style="font-size:14px;color:#475569;margin-bottom:20px;">各変電所は系統空き容量（MW）に基づき5段階でランク付けされています。</p>
+    <p style="font-size:14px;color:#475569;margin-bottom:20px;">各変電所は、変電所自体の空き容量（MW）と、上位系統を織り込んだ空き容量からランク付けされています。</p>
     <table class="commission-table">
       <thead>
         <tr>
           <th>ランク</th>
-          <th>空き容量の目安</th>
-          <th>蓄電池接続のしやすさ</th>
-          <th>推定初期コスト</th>
+          <th>条件（目安）</th>
+          <th>意味</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><strong style="color:#f59e0b;font-size:16px;">★ S</strong></td>
-          <td>20MW以上</td>
-          <td>◎ 接続工事なしで即時申込可能な可能性が高い</td>
-          <td>100〜500万円程度</td>
+          <td>上位系統にも空きあり・変電所の空き20MW以上</td>
+          <td>◎ 変電所・上位系統とも空きがある見込み</td>
         </tr>
         <tr>
           <td><strong style="color:#3b82f6;font-size:16px;">A</strong></td>
-          <td>10〜20MW未満</td>
-          <td>○ 軽微な工事のみで接続可能な可能性あり</td>
-          <td>100〜300万円程度</td>
+          <td>上位系統にも空きあり・変電所の空き20MW未満</td>
+          <td>○ 上位系統にも空きがある見込み（変電所の空きが2MW未満の場合もあるため、空き容量の数値も要確認）</td>
         </tr>
         <tr>
           <td><strong style="color:#8b5cf6;font-size:16px;">B</strong></td>
-          <td>5〜10MW未満</td>
-          <td>△ 一部工事が必要な場合あり</td>
-          <td>300〜1,000万円程度</td>
+          <td>変電所に空きあり・上位系統に空きなし</td>
+          <td>△ 上位系統がボトルネックになる可能性</td>
         </tr>
         <tr>
-          <td><strong style="color:#64748b;font-size:16px;">C</strong></td>
-          <td>2〜5MW未満</td>
-          <td>△ 系統補強が必要な場合が多い</td>
-          <td>500〜2,000万円程度</td>
+          <td><strong style="color:#111111;font-size:16px;">0</strong></td>
+          <td>変電所の空きが0</td>
+          <td>✕ 変電所に空きなし（ノンファーム型接続で申込める場合あり）</td>
         </tr>
         <tr>
-          <td><strong style="color:#ef4444;font-size:16px;">D</strong></td>
-          <td>2MW未満</td>
-          <td>✕ 系統補強工事が必要・接続困難な場合あり</td>
-          <td>1,000万円以上</td>
+          <td><strong style="color:#ea580c;font-size:16px;">C</strong></td>
+          <td>変電所の空き1〜4MW（中部・東北・北陸のみ）</td>
+          <td>△ 空きが小さい（上位系統の空きは非公開）</td>
+        </tr>
+        <tr>
+          <td><strong style="color:#64748b;font-size:16px;">−</strong></td>
+          <td>データなし</td>
+          <td>空き容量が公開されていない変電所（位置情報のみ）</td>
         </tr>
       </tbody>
     </table>
     <div class="commission-note">
+      ※ 上位系統の空きを公開していない電力会社（中部・東北・北陸）は、変電所の空きだけで S（20MW以上）・A（10MW以上）・B（5MW以上）・C（1MW以上）を付けています。この3社のS・A・Bは、上位系統の空きを確認したものではありません。<br>
       ※ 上記はあくまで目安です。実際の接続可否・工事費用は各電力会社との事前相談が必要です。BatteryLandは意思決定支援ツールであり、接続を保証するものではありません。
     </div>
   </div>
@@ -599,7 +599,7 @@ body {
       </div>
       <div class="qa-item">
         <div class="qa-q">変電所のデータはどこから取得していますか？</div>
-        <div class="qa-a">各電力会社（関西電力送配電・中部電力パワーグリッド・九州電力送配電・中国電力ネットワーク・東北電力ネットワーク等）が公式に公開している「系統空き容量」データを解析・整理しています。</div>
+        <div class="qa-a">8電力会社（東京電力パワーグリッド・中部電力パワーグリッド・関西電力送配電・九州電力送配電・中国電力ネットワーク・東北電力ネットワーク・北陸電力送配電・北海道電力ネットワーク）が公式に公開している空き容量のデータを解析・整理しています。</div>
       </div>
       <div class="qa-item">
         <div class="qa-q">BatteryLandで見つけた変電所に実際に接続できますか？</div>
@@ -607,7 +607,7 @@ body {
       </div>
       <div class="qa-item">
         <div class="qa-q">東京電力エリアのデータはありますか？</div>
-        <div class="qa-a">東京電力パワーグリッドは現在データメンテナンス中のため、一部データのみ掲載しています。2026年4月以降に公式データが復旧次第、順次追加予定です。</div>
+        <div class="qa-a">あります。東京電力パワーグリッドが公開している予想潮流等一覧表をもとに、配電用変電所の空き容量とランクを表示しています。空き容量が公開されていない一部の変電所は「−」（灰色ピン）で表示されます。</div>
       </div>
       <div class="qa-item">
         <div class="qa-q">紹介した顧客がトライアル終了後に契約しなかった場合は？</div>

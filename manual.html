@@ -165,7 +165,7 @@ body {
 .rank-a { background: #2563eb; }
 .rank-b { background: #ca8a04; }
 .rank-c { background: #ea580c; }
-.rank-d { background: #dc2626; }
+.rank-d { background: #111111; }
 .rank-none { background: #64748b; font-size: 11px; }
 
 /* マーカー凡例 */
@@ -391,68 +391,72 @@ body {
     <div style="margin-top:22px;">
       <table class="rank-table">
         <thead>
-          <tr><th>ランク</th><th>空き容量（目安）</th><th>接続しやすさ</th></tr>
+          <tr><th>ランク</th><th>条件（目安）</th><th>意味</th></tr>
         </thead>
         <tbody>
           <tr>
             <td><span class="rank-badge rank-s">S</span></td>
-            <td><strong>20MW以上</strong></td>
-            <td>◎ 接続工事なしで申込可能な可能性が高い</td>
+            <td><strong>上位系統にも空きあり</strong><br>変電所の空き20MW以上</td>
+            <td>◎ 変電所・上位系統とも空きがある見込み</td>
           </tr>
           <tr>
             <td><span class="rank-badge rank-a">A</span></td>
-            <td><strong>10〜20MW</strong></td>
-            <td>○ 軽微な工事のみで接続できる可能性</td>
+            <td><strong>上位系統にも空きあり</strong><br>変電所の空き20MW未満</td>
+            <td>○ 上位系統にも空きがある見込み（変電所の空きが2MW未満の場合もあるため、空き容量の数値もご確認ください）</td>
           </tr>
           <tr>
             <td><span class="rank-badge rank-b">B</span></td>
-            <td><strong>5〜10MW</strong></td>
-            <td>△ 一部工事が必要な場合あり</td>
+            <td><strong>上位系統に空きなし</strong><br>変電所には空きあり</td>
+            <td>△ 上位系統がボトルネックになる可能性</td>
+          </tr>
+          <tr>
+            <td><span class="rank-badge rank-d">0</span></td>
+            <td><strong>変電所の空きが0</strong></td>
+            <td>✕ 変電所に空きなし（ノンファーム型接続で申込める場合あり）</td>
           </tr>
           <tr>
             <td><span class="rank-badge rank-c">C</span></td>
-            <td><strong>2〜5MW</strong></td>
-            <td>△ 系統補強が必要な場合が多い</td>
-          </tr>
-          <tr>
-            <td><span class="rank-badge rank-d">D</span></td>
-            <td><strong>2MW未満</strong></td>
-            <td>✕ 系統補強工事が必要・困難な場合あり</td>
+            <td><strong>変電所の空き1〜4MW</strong><br>中部・東北・北陸のみ</td>
+            <td>△ 空きが小さい（上位系統の空きは非公開）</td>
           </tr>
           <tr>
             <td><span class="rank-badge rank-none">−</span></td>
             <td><strong>データなし</strong></td>
-            <td>東電PGなど空き容量未公開エリア（位置情報のみ）</td>
+            <td>空き容量が公開されていない変電所（位置情報のみ）</td>
           </tr>
         </tbody>
       </table>
+      <div style="margin-top:10px;font-size:12.5px;color:#475569;line-height:1.7;">
+        ※ 「上位系統の空き」は、各電力会社が公開している「上位系等を考慮した空容量」です。公開しているのは東京・関西・中国・九州・北海道の5社です。<br>
+        ※ <b>中部・東北・北陸</b>は上位系統の空きが公開されていないため、変電所の空きだけで S（20MW以上）・A（10MW以上）・B（5MW以上）・<span class="rank-badge rank-c" style="font-size:11px;">C</span>（1MW以上）を付けています。この3社のS・A・Bは、上位系統の空きを確認したものではありません。
+      </div>
     </div>
     <div style="margin-top:18px;">
       <div style="font-size:13px;font-weight:700;color:#2c2c2c;margin-bottom:12px;">マーカーの色と意味</div>
       <div class="marker-list">
         <div class="marker-item">
           <div class="marker-dot" style="background:#16a34a;"></div>
-          <div><div class="marker-label">緑 — ランクS</div><div class="marker-sub">20MW以上</div></div>
+          <div><div class="marker-label">緑 — ランクS</div><div class="marker-sub">上位系統にも空きあり・変電所の空き20MW以上</div></div>
         </div>
         <div class="marker-item">
           <div class="marker-dot" style="background:#2563eb;"></div>
-          <div><div class="marker-label">青 — ランクA</div><div class="marker-sub">10〜20MW</div></div>
+          <div><div class="marker-label">青 — ランクA</div><div class="marker-sub">上位系統にも空きあり</div></div>
         </div>
         <div class="marker-item">
           <div class="marker-dot" style="background:#ca8a04;"></div>
-          <div><div class="marker-label">黄 — ランクB</div><div class="marker-sub">5〜10MW</div></div>
+          <div><div class="marker-label">黄 — ランクB</div><div class="marker-sub">上位系統に空きなし</div></div>
         </div>
         <div class="marker-item">
           <div class="marker-dot" style="background:#ea580c;"></div>
-          <div><div class="marker-label">橙 — ランクC</div><div class="marker-sub">2〜5MW</div></div>
+          <div><div class="marker-label">橙 — ランクC</div><div class="marker-sub">空き1〜4MW（中部・東北・北陸のみ）</div></div>
         </div>
         <div class="marker-item">
-          <div class="marker-dot" style="background:#dc2626;"></div>
-          <div><div class="marker-label">赤 — ランクD</div><div class="marker-sub">2MW未満</div></div>
+          <div class="marker-dot" style="background:#111111;"></div>
+          <div><div class="marker-label">黒 — 「0」</div><div class="marker-sub">変電所の空きが0</div></div>
         </div>
         <div class="marker-item">
           <div class="marker-dot" style="background:#64748b;"></div>
-          <div><div class="marker-label">灰 — データなし</div><div class="marker-sub">東電PG等（未公開）</div></div>
+          <div><div class="marker-label">灰 — データなし</div><div class="marker-sub">空き容量が非公開の変電所</div></div>
         </div>
       </div>
     </div>
@@ -621,7 +625,7 @@ body {
       </div>
       <div class="faq-item">
         <div class="faq-q"><span class="faq-q-badge">Q</span>東京電力エリアの変電所データはありますか？</div>
-        <div class="faq-a">東京電力パワーグリッド（東電PG）は系統空き容量を公開していないため、変電所の位置情報のみ搭載しています。空き容量・ランクは「−」（灰色ピン）として表示されます。</div>
+        <div class="faq-a">あります。東京電力パワーグリッドが公開している予想潮流等一覧表をもとに、配電用変電所の空き容量とランクを表示しています。空き容量が公開されていない一部の変電所は「−」（灰色ピン）で表示されます。</div>
       </div>
       <div class="faq-item">
         <div class="faq-q"><span class="faq-q-badge">Q</span>ランクSの変電所なら必ず接続できますか？</div>
