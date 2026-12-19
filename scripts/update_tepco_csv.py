@@ -28,6 +28,9 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _subst_common
+
 SUBSTATIONS = Path(__file__).resolve().parent.parent / "substations.json"
 COMPANY = "東京電力パワーグリッド"
 UNDISCLOSED_NOTE = "空き容量（当該設備）は電力会社が非公開としている設備です"
@@ -84,6 +87,8 @@ def detect_columns(rows):
         'name':  find(lambda l: '変電所名' in l, 1),
         # 空容量(当該設備): '空容量'かつ'当該'。'上位系'(=上位系考慮列)と'定義'(=名称定義列)は除外
         'avail': find(lambda l: '空容量' in l and '当該' in l and '上位' not in l and '定義' not in l),
+        # 空容量(上位系等考慮)。多段ヘッダのため列ラベルは「上位系等考慮」だけになる
+        'upper': find(lambda l: '上位系等考慮' in l),
         'volt':  find(lambda l: '電圧' in l and '定義' not in l),
         'units': find(lambda l: '台数' in l),
         'cap':   find(lambda l: '設備容量' in l and '制約' not in l),
@@ -128,6 +133,7 @@ def load_csvs(csv_dir: Path):
                 'capacity_mw': to_num(cell(col['cap'])),
                 'op_capacity_mw': to_num(cell(col['op'])),
                 'available_capacity_mw': avail,
+                'upper_mw': to_num(cell(col.get('upper'))),
             }
             key = (pref, name)
             cur = lookup.get(key)
@@ -178,6 +184,7 @@ def main():
                 p["rank"] = None
             p["can_connect_2mw"] = None
             p["data_note"] = UNDISCLOSED_NOTE
+            p.pop("upper_considered_mw", None)
             p["notes"] = (f"【公式データ TEPCO {data_date or '日付表記なし'}】予想潮流等一覧表（変電所）CSVより。"
                           f"{row['tier']} 空容量(当該設備)は非公開")
             if old_rank is not None:
@@ -194,6 +201,7 @@ def main():
             # 配電用の行が無く 22kV 等の値だけが公開されている変電所。22kV は特別高圧で、
             # 高圧6kV連系の空きではないため、ランクは付けず値は注記に残す（2026-12-10）
             other_volt.append(p["name"])
+            p.pop("upper_considered_mw", None)
             p["available_capacity_mw"] = None
             p["estimated_cost_rank"] = None
             if "rank" in p:
@@ -204,7 +212,13 @@ def main():
             if old_rank is not None:
                 rank_changes.append((p["name"], p.get("prefecture"), old_mw, old_rank, None, None))
             continue
-        new_rank = rank_from_mw(new_mw)
+        up = row.get('upper_mw')
+        if up is None:
+            p.pop("upper_considered_mw", None)
+        else:
+            p["upper_considered_mw"] = int(up) if float(up).is_integer() else up
+        # ランクの決め方は scripts/_subst_common.py の rank_rule に共通化（2026-12-19）
+        new_rank = _subst_common.rank_rule(COMPANY, new_mw, p.get("upper_considered_mw"))
         p["available_capacity_mw"] = new_mw
         p["estimated_cost_rank"] = new_rank
         p["can_connect_2mw"] = new_mw >= 2
@@ -224,7 +238,7 @@ def main():
                              + "はランクなし）" if data_date and no_data
                              else data_date or prev.get("data_source_date")),
         "source": "予想潮流等一覧表（変電所）CSV 全14都県",
-        "rank_thresholds": "S>=20MW, A>=10, B>=5, C>=1, D<=0 (2026-06-10ひろ社長承認)",
+        "rank_thresholds": _subst_common.RANK_NOTE,
         "status": "confirmed" if data_date else prev.get("status"),
     }
     meta["last_updated"] = datetime.now().strftime("%Y-%m-%d")

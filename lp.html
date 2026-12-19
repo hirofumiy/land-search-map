@@ -539,7 +539,7 @@ footer {
         <div class="mock-divider"></div>
         <div class="mock-stat">
           表示中の変電所
-          <span>4,708</span>
+          <span>4,904</span>
         </div>
       </div>
     </div>
@@ -591,7 +591,7 @@ footer {
       <div class="solution-card fade-up delay-2">
         <div class="solution-icon">⚡</div>
         <h3>空き容量ランクで<br>優先度を可視化</h3>
-        <p>空き容量をS〜Dの5段階でカラー表示。申込みを優先すべき変電所が一目で分かります。</p>
+        <p>空き容量と上位系統の余裕をS・A・B・C・0でカラー表示。申込みを優先すべき変電所が一目で分かります。</p>
       </div>
       <div class="solution-card fade-up delay-3">
         <div class="solution-icon">📍</div>
@@ -624,30 +624,31 @@ footer {
       </div>
       <div class="coverage-visual fade-up delay-2">
         <h4>空き容量ランク基準</h4>
+        <p style="font-size:12px;opacity:.75;margin:0 0 10px;line-height:1.6;">※ 上位系統の空きを公開していない電力会社（中部・東北・北陸）は、変電所の空きだけで S（20MW以上）・A（10MW以上）・B（5MW以上）・C（1MW以上）を付けています。</p>
         <div class="rank-row">
           <div class="rank-badge s">S</div>
-          <div class="rank-info"><strong>S ランク（最優先）</strong><span>接続に非常に有利な水準</span></div>
+          <div class="rank-info"><strong>S ランク（最優先）</strong><span>上位系統にも空きあり・変電所の空き20MW以上</span></div>
           <div class="rank-bar-wrap"><div class="rank-bar" style="width:100%;background:#22c55e;"></div></div>
         </div>
         <div class="rank-row">
           <div class="rank-badge a">A</div>
-          <div class="rank-info"><strong>A ランク</strong><span>十分な余裕あり</span></div>
+          <div class="rank-info"><strong>A ランク</strong><span>上位系統にも空きがある見込み</span></div>
           <div class="rank-bar-wrap"><div class="rank-bar" style="width:80%;background:#3b82f6;"></div></div>
         </div>
         <div class="rank-row">
           <div class="rank-badge b">B</div>
-          <div class="rank-info"><strong>B ランク</strong><span>一定の空き容量あり</span></div>
+          <div class="rank-info"><strong>B ランク</strong><span>変電所に空きあり・上位系統は空きなし</span></div>
           <div class="rank-bar-wrap"><div class="rank-bar" style="width:60%;background:#f59e0b;"></div></div>
         </div>
         <div class="rank-row">
           <div class="rank-badge c">C</div>
-          <div class="rank-info"><strong>C ランク</strong><span>容量少なめ・要検討</span></div>
+          <div class="rank-info"><strong>C ランク</strong><span>空き1〜4MW（上位系統が非公開の会社のみ）</span></div>
           <div class="rank-bar-wrap"><div class="rank-bar" style="width:36%;background:#f97316;"></div></div>
         </div>
         <div class="rank-row">
-          <div class="rank-badge d">D</div>
-          <div class="rank-info"><strong>D ランク</strong><span>空き容量なし〜極小</span></div>
-          <div class="rank-bar-wrap"><div class="rank-bar" style="width:14%;background:#ef4444;"></div></div>
+          <div class="rank-badge d" style="background:#111111;color:#fff;">0</div>
+          <div class="rank-info"><strong>0（空きなし）</strong><span>変電所の空き容量が0</span></div>
+          <div class="rank-bar-wrap"><div class="rank-bar" style="width:14%;background:#111111;"></div></div>
         </div>
       </div>
     </div>
@@ -707,7 +708,7 @@ footer {
         <div class="plan-init">初回登録料 <strong>¥50,000</strong>（税別）<br>1電力会社エリア付属 / 追加 +¥50,000/エリア</div>
         <ul class="plan-features">
           <li>選択エリアの変電所マップ</li>
-          <li>空き容量ランク（S〜D）フィルタ</li>
+          <li>空き容量ランク（S〜C・0）フィルタ</li>
           <li>半径検索・距離計測</li>
           <li>変電所詳細情報</li>
           <li>月次データ更新</li>
@@ -789,7 +790,7 @@ footer {
           <span class="faq-icon">+</span>
         </button>
         <div class="faq-a">
-          <div class="faq-a-inner">はい。空き容量が0（Dランク）の変電所でも、ノンファーム型接続制度を利用すれば接続申込が可能な場合があります。BatteryLandでは該当情報を案内する注意表示を設けています。</div>
+          <div class="faq-a-inner">はい。空き容量が0（黒地の「0」表示）の変電所でも、ノンファーム型接続制度を利用すれば接続申込が可能な場合があります。BatteryLandでは該当情報を案内する注意表示を設けています。</div>
         </div>
       </div>
 

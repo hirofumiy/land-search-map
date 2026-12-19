@@ -34,7 +34,11 @@ from pathlib import Path
 
 UNDISCLOSED_NOTE = "空き容量（当該設備）は電力会社が非公開としている設備です"
 STALE_NOTE_PREFIXES = ("空き容量（当該設備）は電力会社が非公開", "空き容量データ未公開")
-RANK_NOTE = "S>=20MW, A>=10, B>=5, C>=1, D<=0 (2026-06-10ひろ社長承認)"
+RANK_NOTE = ("空き0以下=0表示(D)。上位系考慮の空きが公開の会社: 上位に空きあり→自局20MW以上S/それ未満A、上位に空きなし→B。"
+             "上位系が非公開の会社・設備: 自局の空きで S>=20, A>=10, B>=5, C>=1 (2026-12-19ひろ社長決定)")
+# 空容量(上位系等考慮) を公式CSVで公開している会社（中部・東北・北陸は非公開）
+UPPER_PUBLIC = {"関西電力送配電", "九州電力送配電", "中国電力ネットワーク",
+                "北海道電力ネットワーク", "東京電力パワーグリッド"}
 DATE_RE = re.compile(r'(20\d\d)年\s*(\d{1,2})月\s*(\d{1,2})日')
 VOLT_SUFFIX_RE = re.compile(r'\(\d+(?:\.\d+)?kV[^()]*\)$')
 
@@ -51,6 +55,30 @@ def rank_from_mw(mw):
     if mw >= 1:
         return 'C'
     return 'D'
+
+
+def rank_rule(company, mw, upper):
+    """ランクの決め方（2026-12-19 ひろ社長決定）
+    ・自局の空きが0以下 → 'D'（画面では黒地の「0」）
+    ・上位系考慮の空きが公開されている会社で、その値がある設備
+        上位に空きあり(>0) → 自局20MW以上は S、それ未満は A
+        上位に空きなし(<=0) → B
+    ・上位系が非公開（中部・東北・北陸、または値が「-」）→ 従来どおり自局の空きだけで S/A/B/C
+    """
+    if mw is None:
+        return None
+    if mw <= 0:
+        return 'D'
+    if company in UPPER_PUBLIC and upper is not None:
+        if upper > 0:
+            return 'S' if mw >= 20 else 'A'
+        return 'B'
+    r = rank_from_mw(mw)
+    return 'C' if r == 'D' else r  # 0超1未満は「0」ではなく C
+
+
+def _as_int(v):
+    return int(v) if (v is not None and float(v).is_integer()) else v
 
 
 def _read_rows(path: Path):
@@ -107,6 +135,7 @@ def load_candidates(csv_dir: Path, short_name, to_num, date_word="更新"):
         avail_i = next((i for n, i in col.items() if '空容量' in n and '当該' in n), None)
         if avail_i is None:
             avail_i = next((i for n, i in col.items() if '空容量' in n and '上位' not in n), None)
+        upper_i = next((i for n, i in col.items() if '空容量' in n and '上位' in n), None)
         if name_i is None or avail_i is None:
             print(f"  ⚠️ 空容量列が見つからず: {path.name}")
             skipped.append(path.name)
@@ -125,6 +154,7 @@ def load_candidates(csv_dir: Path, short_name, to_num, date_word="更新"):
                 'name': name, 'v1': num(v1_i), 'v2': num(v2_i), 'units': num(units_i),
                 'capacity_mw': num(cap_i), 'op_capacity_mw': num(op_i),
                 'available_capacity_mw': num(avail_i),
+                'upper_mw': num(upper_i), 'has_upper_col': upper_i is not None,
                 'src': path.name, 'date': date_str,
             })
             count += 1
@@ -223,6 +253,13 @@ def run(company, label, source, csv_dir, short_name, to_num, substations: Path, 
             detail += f" 設備{int(row['capacity_mw'])}MW 運用{int(row['op_capacity_mw'])}MW"
         head = f"【公式データ {label} {row.get('date') or '日付表記なし'}】予想潮流等情報CSVより。"
         new_mw = row["available_capacity_mw"]
+        if company in UPPER_PUBLIC and row.get('has_upper_col'):
+            # 上位系考慮の空きも同じ行から毎回取り直す（古い値でランクを付けないため）
+            up = _as_int(row.get('upper_mw'))
+            if up is None:
+                p.pop("upper_considered_mw", None)
+            else:
+                p["upper_considered_mw"] = up
         if new_mw is None:
             p["available_capacity_mw"] = None
             p["estimated_cost_rank"] = None
@@ -235,7 +272,7 @@ def run(company, label, source, csv_dir, short_name, to_num, substations: Path, 
             new_rank = None
         else:
             new_mw = int(new_mw) if float(new_mw).is_integer() else new_mw
-            new_rank = rank_from_mw(new_mw)
+            new_rank = rank_rule(company, new_mw, p.get("upper_considered_mw"))
             p["available_capacity_mw"] = new_mw
             p["estimated_cost_rank"] = new_rank
             p["can_connect_2mw"] = new_mw >= 2

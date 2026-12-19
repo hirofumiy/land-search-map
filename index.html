@@ -164,7 +164,7 @@ body { font-family: 'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif; overflow:
 .rank-A { background: #3b82f6; }
 .rank-B { background: #eab308; color: #1e293b; }
 .rank-C { background: #f97316; }
-.rank-D { background: #ef4444; }
+.rank-D { background: #111111; color: #fff; border: 1px solid #94a3b8; }
 .rank-N { background: #64748b; }
 
 /* Tabs */
@@ -740,6 +740,12 @@ body.rotate-bypassed #app { visibility: visible !important; }
         <div style="margin-top:8px;">
           <div class="section-title" style="margin-bottom:6px;">空き容量ランク</div>
           <div class="filter-group" id="rank-filters"></div>
+          <div style="margin-top:6px;font-size:10px;color:#94a3b8;line-height:1.55;">
+            <b style="color:#cbd5e1;">S・A</b>：上位系統にも空きがある見込み（変電所の空き20MW以上はS）<br>
+            <b style="color:#cbd5e1;">B</b>：変電所に空きはあるが、上位系統に空きがない<br>
+            <b style="color:#cbd5e1;">0</b>：変電所の空きがない　<b style="color:#cbd5e1;">-</b>：空き容量が非公開<br>
+            ※中部・東北・北陸は上位系統の空きが非公開のため、変電所の空きだけで S（20MW〜）/A（10〜）/B（5〜）/C（1〜）を付けています。
+          </div>
           <div style="margin-top:8px;padding:7px 9px;background:#0f172a;border-radius:5px;border-left:3px solid #60a5fa;">
             <div style="font-size:10px;color:#93c5fd;font-weight:600;margin-bottom:3px;">📋 空き容量について</div>
             <div style="font-size:10px;color:#94a3b8;line-height:1.5;">表示値は<b style="color:#bfdbfe;">逆潮流（発電設備）の連系可能容量</b>です。<br>※各電力会社が開示する資料に基づく参考値であり、実際の接続可否・工事費用を保証するものではありません。</div>
@@ -893,8 +899,10 @@ async function fetchSubscribedCompaniesFromSupabase() {
 // mutable な状態として保持（非同期初期化後に書き換える）
 let SUBSCRIBED_COMPANIES = null;
 let COMPANIES = ALL_COMPANIES; // 初期値は全社（ローディング中）
-const RANKS = ['S', 'A', 'B', 'C', 'D'];
-const RANK_COLORS = { S: '#22c55e', A: '#3b82f6', B: '#eab308', C: '#f97316', D: '#ef4444', N: '#64748b' };
+const RANKS = ['S', 'A', 'B', 'C', 'D', 'N'];  // D=空き0（画面は「0」）、N=空き容量が非公開（画面は「-」）
+const RANK_COLORS = { S: '#22c55e', A: '#3b82f6', B: '#eab308', C: '#f97316', D: '#111111', N: '#64748b' };
+// 空き0（内部のランク値は D）は、画面では黒地の「0」で表す（2026-12-19）
+const rankLabel = r => (r === 'D' ? '0' : r === 'N' ? '-' : r);
 const STATUS_LABELS = { sale: '売出中', jiage: '地上げ対象', negotiating: '交渉中', done: '成約済' };
 const STATUS_CSS = { sale: 'status-sale', jiage: 'status-jiage', negotiating: 'status-negotiating', done: 'status-done' };
 
@@ -1956,7 +1964,7 @@ function createSubstationIcon(rank) {
   const color = RANK_COLORS[rank] || '#6b7280';
   return L.divIcon({
     className: '',
-    html: `<div style="width:26px;height:26px;border-radius:50%;background:${color};border:2.5px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:700;">${rank}</div>`,
+    html: `<div style="width:26px;height:26px;border-radius:50%;background:${color};border:2.5px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:700;">${rankLabel(rank)}</div>`,
     iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -15]
   });
 }
@@ -2077,6 +2085,8 @@ function toggleIntel() {
 }
 
 // 上位系統ルート（この変電所→上位変電所→基幹系統）のHTML生成
+// 上位系考慮の空き容量を公開していない電力会社
+const UPPER_PRIVATE_COMPANIES = new Set(['中部電力パワーグリッド', '東北電力ネットワーク', '北陸電力送配電']);
 function buildUpperRouteHtml(p) {
   const TYPE_LABEL = { '送電線': '送電線', '変電所': '変電所', '基幹送電線': '基幹', '基幹変電所': '基幹変電所' };
   let head = '';
@@ -2090,12 +2100,14 @@ function buildUpperRouteHtml(p) {
   // 上位系考慮の空き容量（＝上位系統の混雑を織り込んだ空き）
   if (p.upper_considered_mw != null) {
     const uc = p.upper_considered_mw;
-    const rank = uc >= 20 ? 'S' : uc >= 10 ? 'A' : uc >= 5 ? 'B' : uc >= 1 ? 'C' : 'D';
-    const col = RANK_COLORS[rank] || '#64748b';
+    const col = uc > 0 ? '#16a34a' : '#111111';
     const own = p.available_capacity_mw;
     const bottleneck = (typeof own === 'number' && uc < own)
       ? ` <span style="font-size:9.5px;color:#dc2626;font-weight:700;">⚠ 上位系がボトルネック</span>` : '';
     head += `<div class="popup-row"><b>上位系考慮の空き:</b> <span style="background:${col};color:#fff;font-size:11px;font-weight:700;border-radius:3px;padding:0 5px;">${uc} MW</span>${bottleneck}<br><span style="font-size:9px;color:#94a3b8;">上位系統の混雑を織り込んだ空き容量（公式一覧表より）</span></div>`;
+  }
+  else if (UPPER_PRIVATE_COMPANIES.has(p.company) && typeof p.available_capacity_mw === 'number') {
+    head += `<div class="popup-row"><b>上位系考慮の空き:</b> <span style="font-size:11px;color:#64748b;">非公開</span><br><span style="font-size:9px;color:#94a3b8;">この電力会社は上位系統を織り込んだ空き容量を公開していないため、ランクは変電所自体の空きだけで付けています</span></div>`;
   }
   // 参考：関西電力『大規模な上位系統増強が必要となる地域』（公式・公開情報）
   if (p.kansai_reinforce) {
@@ -2139,8 +2151,8 @@ function renderSubstations() {
     const hasCapacityData = effectiveRank !== null && effectiveRank !== undefined;
     const rank = effectiveRank || 'D';
     const displayRank = hasCapacityData ? rank : 'N';
-    // rank=NはRANKS配列にないので、フィルタではDと同様に扱う（D選択中なら表示）
-    const filterRank = hasCapacityData ? rank : 'D';
+    // 空き容量が非公開の変電所は「-」のチェックで絞り込む（「0」とは別）
+    const filterRank = hasCapacityData ? rank : 'N';
     if (!selectedCompanies.has(p.company) || !selectedRanks.has(filterRank)) return;
     const sll = validCoords(f);
     if (!sll) { subSkipped++; return; }   // 座標欠損はスキップ（以降の描画を止めない）
@@ -2161,7 +2173,7 @@ function renderSubstations() {
       ? (companyUpdate.data_source_date || companyUpdate.last_updated) + updateBadge
       : '不明';
     const rankBadge = hasCapacityData
-      ? `<span class="rank-badge rank-${rank}">${rank}</span>`
+      ? `<span class="rank-badge rank-${rank}">${rankLabel(rank)}</span>`
       : `<span class="rank-badge rank-N" title="${p.data_note||'空き容量データ未公開'}">-</span>`;
     const dataNoteRow = p.data_note ? `<div class="popup-row" style="color:#94a3b8;font-size:11px;">📌 ${p.data_note}</div>` : '';
     // 接続検討で逼迫が確認された地点の公開用 控えめ注記（金額・案件名など機微情報は出さない）
@@ -2270,7 +2282,7 @@ function renderSubstationList() {
       const p = f.properties;
       if (!selectedCompanies.has(p.company)) return false;
       const effRank = p.estimated_cost_rank || p.rank;
-      const filterRank = (effRank !== null && effRank !== undefined) ? effRank : 'D';
+      const filterRank = (effRank !== null && effRank !== undefined) ? effRank : 'N';
       return selectedRanks.has(filterRank);
     })
     .sort((a, b) => (b.properties.available_capacity_mw||0) - (a.properties.available_capacity_mw||0));
@@ -2286,7 +2298,7 @@ function renderSubstationList() {
     return `<div class="list-item" data-lng="${f.geometry.coordinates[0]}" data-lat="${f.geometry.coordinates[1]}">
       <div class="list-item-title">${p.name}</div>
       <div class="list-item-sub">${shortName} / ${p.voltage||p.voltage_kv||''} / ${p.prefecture||''}</div>
-      <div class="list-item-meta"><span>${availStr}</span><span class="rank-badge rank-${displayRank}">${hasData ? rank : '-'}</span></div>
+      <div class="list-item-meta"><span>${availStr}</span><span class="rank-badge rank-${displayRank}">${hasData ? rankLabel(rank) : '-'}</span></div>
     </div>`;
   }).join('');
   el.querySelectorAll('.list-item').forEach(item => {
@@ -2370,7 +2382,7 @@ function buildFilters() {
   });
   const rankEl = document.getElementById('rank-filters');
   rankEl.innerHTML = RANKS.map(r =>
-    `<label><input type="checkbox" value="${r}" checked> <span class="rank-badge rank-${r}">${r}</span></label>`
+    `<label><input type="checkbox" value="${r}" checked> <span class="rank-badge rank-${r}">${rankLabel(r)}</span></label>`
   ).join('');
   rankEl.querySelectorAll('input').forEach(cb => {
     cb.addEventListener('change', () => {
@@ -3074,7 +3086,7 @@ async function renderPropertiesWithHazardFilter() {
 // ===== Data Loading =====
 async function loadData() {
   try {
-    const res = await fetch('substations.json?v=0.4.0');
+    const res = await fetch('substations.json?v=0.4.1');
     if (!res.ok) throw new Error();
     substationsData = await res.json();
     // データ時点をメタデータから表示
@@ -3430,7 +3442,7 @@ async function doLogout() {
     },
     {
       title: '⚡ ランクフィルター',
-      text: 'S〜Dランクで空き容量を絞り込みます。S（20MW以上）が最も接続しやすい変電所です。',
+      text: 'ランクで変電所を絞り込みます。S・Aは上位系統にも空きがある見込み、Bは上位系統に空きがない変電所、黒地の「0」は空きがない変電所です。',
       targetId: 'rank-filters',
       position: 'right-panel',
       arrow: 'arrow-left'
